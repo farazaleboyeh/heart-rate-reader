@@ -1,9 +1,5 @@
 {
-  "C_Cpp.intelliSenseEngine": "disabled",
-  "clangd.arguments": [
-        "--compile-commands-dir=${workspaceFolder}/build",
-        "--query-driver=/Users/farazaleboyeh/.espressif/tools/xtensa-esp-elf/**/bin/xtensa-esp32-elf-*"
-    ],
+  "C_Cpp.intelliSenseEngine": "default",
   "idf.extensionActivationMode": "always",
   "cmake.configureOnOpen": false,
   "cmake.configureOnEdit": false,
@@ -30,5 +26,6 @@
   "idf.currentSetup": "/Users/farazaleboyeh/.espressif/v6.1.1/esp-idf",
   "idf.customExtraVars": {
     "IDF_TARGET": "esp32"
-  }
+  },
+  "idf.flashType": "UART"
 }
