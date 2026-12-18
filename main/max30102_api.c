@@ -1,6 +1,11 @@
 #include "max30102_api.h"
 #include "i2c_bus.h"
 
+static esp_err_t read_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t *out, uint8_t len)
+{
+	return i2c_master_transmit_receive(dev, &reg, 1, out, len, -1);
+}
+
 
 void max30102_init(max_config *configuration)
 {
@@ -19,23 +24,22 @@ void max30102_init(max_config *configuration)
 }
 
 
-void read_max30102_fifo(int32_t *red_data, int32_t *ir_data)
-{
-	uint8_t un_temp[6];
-	uint8_t fifo_reg = REG_FIFO_DATA;
+// void read_max30102_fifo(int32_t *red_data, int32_t *ir_data)
+// {
+// 	uint8_t un_temp[6];
+// 	uint8_t fifo_reg = REG_FIFO_DATA;
 
-    i2c_sensor_write(&fifo_reg, 1);
+//     i2c_sensor_write(&fifo_reg, 1);
 
-    i2c_sensor_read(&un_temp, 6);
-     *red_data += un_temp[0] << 16;
-     *red_data += un_temp[1] << 8;
-     *red_data += un_temp[2];
+//     i2c_sensor_read(&un_temp, 6);
+//      *red_data += un_temp[0] << 16;
+//      *red_data += un_temp[1] << 8;
+//      *red_data += un_temp[2];
 
-     *ir_data += un_temp[3] << 16;
-     *ir_data += un_temp[4] << 8;
-     *ir_data += un_temp[5];
-}
-
+//      *ir_data += un_temp[3] << 16;
+//      *ir_data += un_temp[4] << 8;
+//      *ir_data += un_temp[5];
+// }
 
 void read_max30102_reg(uint8_t reg_addr, uint8_t *data_reg, size_t bytes_to_read)
 {
@@ -65,4 +69,17 @@ float get_max30102_temp()
 	return temp;
 }
 
+esp_err_t max30102_read_new(i2c_master_dev_handle_t dev, uint32_t *red, uint32_t *ir)
+{
+	uint8_t raw[6];
+	
+	esp_err_t ret = read_reg(dev, REG_FIFO_DATA, raw, sizeof(raw));
+	if(ret != ESP_OK){
+		return ret;
+	}
 
+	*red = (((uint32_t)raw[0] << 16) | ((uint32_t)raw[1] << 8) | raw[2]) & 0x3FFFF;
+    *ir  = (((uint32_t)raw[3] << 16) | ((uint32_t)raw[4] << 8) | raw[5]) & 0x3FFFF; //where do these come from?
+
+	return ret;
+}

@@ -21,5 +21,5 @@ extern i2c_master_dev_handle_t max30102_dev;
 extern i2c_master_dev_handle_t ssd1306_dev;
 
 void i2c_setup(void);
-esp_err_t i2c_sensor_read();
+esp_err_t i2c_sensor_read(uint8_t *data_rd, size_t size);
 esp_err_t i2c_sensor_write(uint8_t *data_wr, size_t size);

@@ -2,6 +2,7 @@
 #define MAX30102_H
 
 #include "esp_err.h"
+#include "i2c_bus.h"
 
 #define REG_INTR_STATUS_1 0x00
 #define REG_INTR_STATUS_2 0x01
@@ -151,6 +152,9 @@ void write_max30102_reg(uint8_t command, uint8_t reg);
 void read_max30102_fifo(int32_t *red_data, int32_t *ir_data);
 float get_max30102_temp();
 void read_max30102_reg(uint8_t reg_addr, uint8_t *data_reg, size_t bytes_to_read);
+
+esp_err_t max30102_init_new(i2c_master_dev_handle_t dev);
+esp_err_t max30102_read_new(i2c_master_dev_handle_t dev, uint32_t *red, uint32_t *ir);
 
 
 #endif

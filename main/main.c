@@ -21,7 +21,7 @@ void app_main(void)
 {
   i2c_setup();
   lv_display_t *display = display_setup(i2c_bus);
-  max30102_init(max30102_dev); // Add fault handling here later
+  // max30102_init(max30102_dev); // Add fault handling here later
 
   display_lock();
   example_lvgl_demo_ui(display);
