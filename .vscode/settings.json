@@ -22,10 +22,10 @@
   "idf.openOcdConfigs": [
     "board/esp32-wrover-kit-3.3v.cfg"
   ],
-  "idf.port": "detect",
+  "idf.port": "/dev/tty.usbmodem5B5F0248991",
   "idf.currentSetup": "/Users/farazaleboyeh/.espressif/v6.1.1/esp-idf",
   "idf.customExtraVars": {
-    "IDF_TARGET": "esp32"
+    "IDF_TARGET": "esp32s3"
   },
   "idf.flashType": "UART"
 }
