@@ -1,5 +1,4 @@
 #include "i2c_bus.h"
-#include "esp_log.h"   
 
 i2c_master_bus_handle_t i2c_bus;
 i2c_master_dev_handle_t max30102_dev;
@@ -8,24 +7,7 @@ i2c_master_dev_handle_t ssd1306_dev;
 static const char *TAG = "I2C SETUP";
 
 void i2c_setup(void){
-  //I2C Settings
-  static const i2c_port_num_t i2c_port = 0;
-  static const gpio_num_t i2c_sda_pin = 6;
-  static const gpio_num_t i2c_scl_pin = 7;
-  static const uint8_t i2c_glitch_ignore_cnt = 7;
-  static const uint16_t max30102_addr = 0x57;
-  static const uint16_t ssd1306_addr = 0x3C;
-  static const uint32_t scl_speed_hz = 400000; // 400kHz, per max30102 datasheet
-  static const uint32_t sleep_time_ms = 1000;  // necessary?
-
-  //I2C Constant
-  static const uint8_t max30102_reg_fifo_data = 0x07;
-
   esp_err_t esp_ret; // ESP return variable
-  
-  //   uint8_t reg;
-  //   uint8_t data[2];
-  //   int16_t x;
 
   ESP_LOGI(TAG, "Initialize I2C bus");
   i2c_master_bus_config_t bus_config = {
@@ -55,3 +37,34 @@ void i2c_setup(void){
   };
   ESP_ERROR_CHECK(esp_ret = i2c_master_bus_add_device(i2c_bus, &ssd1306_config, &ssd1306_dev));
 }
+
+esp_err_t i2c_sensor_read(uint8_t *data_rd, size_t size)
+{
+    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (MAX30102_ADDR << 1) | I2C_MASTER_READ, ACK_CHECK_EN);
+    if (size > 1) {
+        i2c_master_read(cmd, data_rd, size - 1, ACK_VAL);
+    }
+    i2c_master_read_byte(cmd, data_rd + size - 1, NACK_VAL);
+    i2c_master_stop(cmd);
+    esp_err_t ret = i2c_master_cmd_begin(i2c_port, cmd, 1000 / portTICK_RATE_MS);
+    i2c_cmd_link_delete(cmd);
+    return ret;
+}
+
+
+esp_err_t i2c_sensor_write(uint8_t *data_wr, size_t size)
+{
+    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (MAX30102_ADDR << 1) | I2C_MASTER_WRITE, ACK_CHECK_EN);
+    i2c_master_write(cmd, data_wr, size, ACK_CHECK_EN);
+    i2c_master_stop(cmd);
+    esp_err_t ret = i2c_master_cmd_begin(i2c_port, cmd, 1000 / portTICK_RATE_MS);
+    i2c_cmd_link_delete(cmd);
+    return ret;
+}
+
+
+

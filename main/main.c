@@ -4,8 +4,9 @@
 #include "freertos/queue.h"    // Declares "thread-safe" FIFO queue APIs
 #include "freertos/task.h"     // Declares task management APIs (xTaskCreatePinnedToCore(), vTaskDelay(), etc.)
 #include "i2c_bus.h"
-
-extern void display_setup(i2c_master_bus_handle_t i2c_bus);
+#include "ssd1306_oled.h"
+#include "lvgl.h"
+#include "max30102_api.h"
 
 // "A tag is simply a string used to group related log messages, typically by
 // file or component. Tags are passed to the logging macros..."
@@ -14,10 +15,17 @@ static const char *TAG = "MAIN";
 // QueueHandle_t is a FREERTOS data type that acts as a queue created in RAM
 QueueHandle_t g_sample_queue = NULL;
 
+extern void example_lvgl_demo_ui(lv_display_t *disp);
+
 void app_main(void)
 {
   i2c_setup();
-  display_setup(i2c_bus);
+  lv_display_t *display = display_setup(i2c_bus);
+  max30102_init(max30102_dev); // Add fault handling here later
+
+  display_lock();
+  example_lvgl_demo_ui(display);
+  display_unlock();
 
   // 'I' variants of ESP_LOGx() are shown in green and are intended to convey
   // informational messages, from esp_log.h

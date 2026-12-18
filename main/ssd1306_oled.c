@@ -19,7 +19,7 @@
 #include "lvgl.h"
 #include "esp_lcd_panel_vendor.h"
 
-static const char *TAG = "example";
+static const char *TAG = "DISPLAY SETUP";
 
 #define I2C_BUS_PORT 0
 
@@ -125,7 +125,7 @@ static void example_lvgl_port_task(void *arg)
     }
 }
 
-void display_setup(i2c_master_bus_handle_t i2c_bus)
+lv_display_t *display_setup(i2c_master_bus_handle_t i2c_bus)
 {
     ESP_LOGI(TAG, "Install panel IO");
     esp_lcd_panel_io_handle_t io_handle = NULL;
@@ -199,9 +199,16 @@ void display_setup(i2c_master_bus_handle_t i2c_bus)
     ESP_LOGI(TAG, "Create LVGL task");
     xTaskCreate(example_lvgl_port_task, "LVGL", EXAMPLE_LVGL_TASK_STACK_SIZE, NULL, EXAMPLE_LVGL_TASK_PRIORITY, NULL);
 
-    ESP_LOGI(TAG, "Display LVGL Scroll Text");
-    // Lock the mutex due to the LVGL APIs are not thread-safe
+    return display;
+}
+
+void display_lock(void)
+{
     _lock_acquire(&lvgl_api_lock);
-    example_lvgl_demo_ui(display);
+}
+
+void display_unlock(void)
+{
     _lock_release(&lvgl_api_lock);
 }
+
