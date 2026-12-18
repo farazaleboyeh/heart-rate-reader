@@ -3,6 +3,7 @@
 #include <stdint.h> 
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
+#include "ssd1306_oled.h"
 
 typedef struct {
     uint32_t red;

@@ -21,11 +21,12 @@ void app_main(void)
 {
   i2c_setup();
   lv_display_t *display = display_setup(i2c_bus);
-  // max30102_init(max30102_dev); // Add fault handling here later
 
   display_lock();
   example_lvgl_demo_ui(display);
   display_unlock();
+
+  max30102_init_new(max30102_dev); // Add fault handling here later
 
   // 'I' variants of ESP_LOGx() are shown in green and are intended to convey
   // informational messages, from esp_log.h

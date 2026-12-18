@@ -4,10 +4,13 @@
 #include "freertos/queue.h"
 #include "app_tasks.h"
 #include "max30102_api.h"
+#include "algorithm.h"
 
 static const char *TAG = "TASKS";
 
 #define SAMPLE_PERIOD_MS 20
+
+extern void update_hr_ui(int bpm);
 
 void sensor_read_task(void *pvParameters)
 {
@@ -23,17 +26,52 @@ void sensor_read_task(void *pvParameters)
     }
 }
 
+
+    max30101_sample_t rx_sample;
+    int32_t ir_data_buffer[BUFFER_SIZE];
+    int32_t red_data_buffer[BUFFER_SIZE];
+
+    
+    uint64_t ir_mean = 0;
+    uint64_t red_mean = 0;
+    double r0_autocorrelation = 0;
+    double auto_correlationated_data[BUFFER_SIZE];
+
 void hr_process_task(void *pvParameters)
 {
-    max30101_sample_t rx_sample;
-
+    init_time_array();
+    int index = 0;
+    
     while (1)
     {
-        vTaskDelay(pdMS_TO_TICKS(10));
+        if (xQueueReceive(g_sample_queue, &rx_sample, portMAX_DELAY) == pdTRUE)
+        {
+            ir_data_buffer[index] = rx_sample.ir;
+            red_data_buffer[index] = rx_sample.red;
+            index++;
 
-        // display_lock();
-        // ui_update_bpm(bpm); // calls lv_label_set_text_fmt(bpm_label, "BPM: %d", bpm);
-        // display_unlock();
+            if (index >= BUFFER_SIZE)
+            {
+                index = 0;
+
+                remove_dc_part(ir_data_buffer, red_data_buffer, &ir_mean, &red_mean);
+                remove_trend_line(ir_data_buffer);
+                remove_trend_line(red_data_buffer);
+
+                double pearson_correlation = correlation_datay_datax(red_data_buffer, ir_data_buffer);
+                int heart_rate = calculate_heart_rate(ir_data_buffer, &r0_autocorrelation, auto_correlationated_data);
+
+                ESP_LOGI(TAG, "HR: %d bpm | Corr: %.2f | IR mean: %llu", heart_rate, pearson_correlation, ir_mean);
+
+                if (pearson_correlation >= 0.7)
+                { // Os dois sinais IR e RED devem ser fortemente relacionados.
+                    display_lock();
+                    update_hr_ui(heart_rate);
+                    display_unlock();
+                }
+                printf("\n");
+            }
+        }
     }
 }
 

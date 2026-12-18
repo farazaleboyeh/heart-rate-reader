@@ -156,5 +156,4 @@ void read_max30102_reg(uint8_t reg_addr, uint8_t *data_reg, size_t bytes_to_read
 esp_err_t max30102_init_new(i2c_master_dev_handle_t dev);
 esp_err_t max30102_read_new(i2c_master_dev_handle_t dev, uint32_t *red, uint32_t *ir);
 
-
 #endif
