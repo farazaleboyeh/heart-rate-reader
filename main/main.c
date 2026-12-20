@@ -38,7 +38,7 @@ void app_main(void)
       sizeof(max30101_sample_t) // Size, in bytes, required to hold each item in the queue. Note, items are queued by copy, not reference.
   );
 
-  // Check to ensure queue creation was successfull. If not, FreeRTOS will abort() and halt execution
+  // Check to ensure queue creation was successful. If not, FreeRTOS will abort() and halt execution
   configASSERT(g_sample_queue != NULL);
 
   xTaskCreatePinnedToCore(

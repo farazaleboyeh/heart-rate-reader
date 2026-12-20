@@ -11,7 +11,7 @@ void i2c_setup(void){
 
   ESP_LOGI(TAG, "Initialize I2C bus");
   i2c_master_bus_config_t bus_config = {
-    .i2c_port = i2c_port,
+    .i2c_port = i2c_port,         
     .sda_io_num = i2c_sda_pin,
     .scl_io_num = i2c_scl_pin,
     .clk_source = I2C_CLK_SRC_DEFAULT,
@@ -37,34 +37,4 @@ void i2c_setup(void){
   };
   ESP_ERROR_CHECK(esp_ret = i2c_master_bus_add_device(i2c_bus, &ssd1306_config, &ssd1306_dev));
 }
-
-// esp_err_t i2c_sensor_read(uint8_t *data_rd, size_t size)
-// {
-//     i2c_cmd_handle_t cmd = i2c_cmd_link_create();
-//     i2c_master_start(cmd);
-//     i2c_master_write_byte(cmd, (MAX30102_ADDR << 1) | I2C_MASTER_READ, ACK_CHECK_EN);
-//     if (size > 1) {
-//         i2c_master_read(cmd, data_rd, size - 1, ACK_VAL);
-//     }
-//     i2c_master_read_byte(cmd, data_rd + size - 1, NACK_VAL);
-//     i2c_master_stop(cmd);
-//     esp_err_t ret = i2c_master_cmd_begin(i2c_port, cmd, 1000 / portTICK_RATE_MS);
-//     i2c_cmd_link_delete(cmd);
-//     return ret;
-// }
-
-
-// esp_err_t i2c_sensor_write(uint8_t *data_wr, size_t size)
-// {
-//     i2c_cmd_handle_t cmd = i2c_cmd_link_create();
-//     i2c_master_start(cmd);
-//     i2c_master_write_byte(cmd, (MAX30102_ADDR << 1) | I2C_MASTER_WRITE, ACK_CHECK_EN);
-//     i2c_master_write(cmd, data_wr, size, ACK_CHECK_EN);
-//     i2c_master_stop(cmd);
-//     esp_err_t ret = i2c_master_cmd_begin(i2c_port, cmd, 1000 / portTICK_RATE_MS);
-//     i2c_cmd_link_delete(cmd);
-//     return ret;
-// }
-
-
 

@@ -25,17 +25,14 @@ void sensor_read_task(void *pvParameters)
         vTaskDelay(pdMS_TO_TICKS(SAMPLE_PERIOD_MS));
     }
 }
+max30101_sample_t rx_sample;
+int32_t ir_data_buffer[BUFFER_SIZE];
+int32_t red_data_buffer[BUFFER_SIZE];
 
-
-    max30101_sample_t rx_sample;
-    int32_t ir_data_buffer[BUFFER_SIZE];
-    int32_t red_data_buffer[BUFFER_SIZE];
-
-    
-    uint64_t ir_mean = 0;
-    uint64_t red_mean = 0;
-    double r0_autocorrelation = 0;
-    double auto_correlationated_data[BUFFER_SIZE];
+uint64_t ir_mean = 0;
+uint64_t red_mean = 0;
+double r0_autocorrelation = 0;
+double auto_correlationated_data[BUFFER_SIZE];
 
 void hr_process_task(void *pvParameters)
 {
