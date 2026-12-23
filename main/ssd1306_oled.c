@@ -23,7 +23,7 @@ static const char *TAG = "DISPLAY SETUP";
 
 #define I2C_BUS_PORT 0
 
-#define EXAMPLE_LCD_PIXEL_CLOCK_HZ (400 * 1000)
+#define EXAMPLE_LCD_PIXEL_CLOCK_HZ (100 * 1000)
 #define EXAMPLE_PIN_NUM_SDA 6
 #define EXAMPLE_PIN_NUM_SCL 7
 #define EXAMPLE_PIN_NUM_RST -1
@@ -127,6 +127,7 @@ static void example_lvgl_port_task(void *arg)
 
 lv_display_t *display_setup(i2c_master_bus_handle_t i2c_bus)
 {
+    vTaskDelay(pdMS_TO_TICKS(100));
     ESP_LOGI(TAG, "Install panel IO");
     esp_lcd_panel_io_handle_t io_handle = NULL;
     esp_lcd_panel_io_i2c_config_t io_config = {

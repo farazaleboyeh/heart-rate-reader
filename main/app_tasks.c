@@ -12,17 +12,29 @@ static const char *TAG = "TASKS";
 
 extern void update_hr_ui(int bpm);
 
+void max30102_task(void *pvParameters)
+{
+    while (1)
+    {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    }
+}
+
 void sensor_read_task(void *pvParameters)
 {
     max30101_sample_t sample = {0};
 
     while (1)
     {
-        if (max30102_read_new(max30102_dev, &sample.red, &sample.ir) == ESP_OK)
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+
+        uint8_t int_status = 0;
+        read_reg(max30102_dev, 0x00, &int_status, sizeof(int_status));
+
+        while (max30102_read_new(max30102_dev, &sample.red, &sample.ir) == ESP_OK)
         {
             xQueueSend(g_sample_queue, &sample, 0);
         }
-        vTaskDelay(pdMS_TO_TICKS(SAMPLE_PERIOD_MS));
     }
 }
 max30101_sample_t rx_sample;
@@ -38,7 +50,7 @@ void hr_process_task(void *pvParameters)
 {
     init_time_array();
     int index = 0;
-    
+
     while (1)
     {
         if (xQueueReceive(g_sample_queue, &rx_sample, portMAX_DELAY) == pdTRUE)

@@ -4,12 +4,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-static esp_err_t read_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t *out, uint8_t len)
+esp_err_t read_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t *out, uint8_t len)
 {
 	return i2c_master_transmit_receive(dev, &reg, 1, out, len, 100);
 }
 
-static esp_err_t write_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t val)
+esp_err_t write_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t val)
 {
 	uint8_t buf[2] = {reg, val};
 	return i2c_master_transmit(dev, buf, sizeof(buf), 100);
@@ -85,7 +85,7 @@ esp_err_t max30102_read_new(i2c_master_dev_handle_t dev, uint32_t *red, uint32_t
 	}
 
 	*red = (((uint32_t)raw[0] << 16) | ((uint32_t)raw[1] << 8) | raw[2]) & 0x3FFFF;
-	*ir = (((uint32_t)raw[3] << 16) | ((uint32_t)raw[4] << 8) | raw[5]) & 0x3FFFF; // where do these come from?
+	*ir = (((uint32_t)raw[3] << 16) | ((uint32_t)raw[4] << 8) | raw[5]) & 0x3FFFF;
 
 	return ret;
 }

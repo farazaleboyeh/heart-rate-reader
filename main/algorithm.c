@@ -4,7 +4,7 @@
 
 double time_array[BUFFER_SIZE];
 
-#define DEBUG true
+#define DEBUG false
 #define MINIMUM_RATIO 0.3
 
 //Apenas inicia o array do tempo.
@@ -135,7 +135,7 @@ double spo2_measurement(int32_t *ir_data, int32_t *red_data, uint64_t ir_mean, u
 int calculate_heart_rate(int32_t *ir_data, double *r0, double *auto_correlationated_data)
 {
 	double auto_correlation_result;
-	double resultado = 333;
+	double resultado = -1;
 	double auto_coorelation_0 = auto_correlation_function(ir_data, 0);
 	*r0 = auto_coorelation_0;
 	printf("R0 %f\n", *r0);

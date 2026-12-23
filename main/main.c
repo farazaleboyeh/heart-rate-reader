@@ -5,7 +5,7 @@
 #include "freertos/task.h"     // Declares task management APIs (xTaskCreatePinnedToCore(), vTaskDelay(), etc.)
 #include "i2c_bus.h"
 #include "ssd1306_oled.h"
-#include "lvgl.h"
+#include "interrupt.c"
 #include "max30102_api.h"
 
 // "A tag is simply a string used to group related log messages, typically by
@@ -16,6 +16,8 @@ static const char *TAG = "MAIN";
 QueueHandle_t g_sample_queue = NULL;
 
 extern void example_lvgl_demo_ui(lv_display_t *disp);
+extern void max30102_int_init(void);
+
 
 void app_main(void)
 {
@@ -27,6 +29,8 @@ void app_main(void)
   display_unlock();
 
   max30102_init_new(max30102_dev); // Add fault handling here later
+
+  max30102_int_init();
 
   // 'I' variants of ESP_LOGx() are shown in green and are intended to convey
   // informational messages, from esp_log.h
