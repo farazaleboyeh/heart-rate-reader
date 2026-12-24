@@ -114,6 +114,9 @@ esp_err_t max30102_init_new(i2c_master_dev_handle_t dev)
 	write_reg(dev, REG_OVF_COUNTER, 0x00);
 	write_reg(dev, REG_FIFO_RD_PTR, 0x00);
 
+	// INT enable
+	write_reg(dev, REG_INTR_ENABLE_1, 0x80);
+
 	// Sample averaging = 4, FIFO rollover enabled, almost-full = 15
 	write_reg(dev, REG_FIFO_CONFIG, 0x4F);
 

@@ -5,7 +5,7 @@
 #include "freertos/task.h"     // Declares task management APIs (xTaskCreatePinnedToCore(), vTaskDelay(), etc.)
 #include "i2c_bus.h"
 #include "ssd1306_oled.h"
-#include "interrupt.c"
+// #include "interrupt.c"
 #include "max30102_api.h"
 
 // "A tag is simply a string used to group related log messages, typically by
@@ -15,9 +15,10 @@ static const char *TAG = "MAIN";
 // QueueHandle_t is a FREERTOS data type that acts as a queue created in RAM
 QueueHandle_t g_sample_queue = NULL;
 
-extern void example_lvgl_demo_ui(lv_display_t *disp);
-extern void max30102_int_init(void);
+TaskHandle_t sensor_task_handle = NULL;
 
+extern void example_lvgl_demo_ui(lv_display_t *disp);
+extern void max30102_int_init(TaskHandle_t task_to_notify);
 
 void app_main(void)
 {
@@ -27,10 +28,6 @@ void app_main(void)
   display_lock();
   example_lvgl_demo_ui(display);
   display_unlock();
-
-  max30102_init_new(max30102_dev); // Add fault handling here later
-
-  max30102_int_init();
 
   // 'I' variants of ESP_LOGx() are shown in green and are intended to convey
   // informational messages, from esp_log.h
@@ -46,16 +43,20 @@ void app_main(void)
   configASSERT(g_sample_queue != NULL);
 
   xTaskCreatePinnedToCore(
-      sensor_read_task, // Task function
-      "sensor_read",    // Task name
-      4096,             // Stack size (bytes)
-      NULL,             // Parameters - Optional pointer passed into task's function arg at startup
-      6,                // Priority - Lower numbers indicate lower priority
-      NULL,             // Task handle - ?
-      1                 // Core 1
+      sensor_read_task,    // Task function
+      "sensor_read",       // Task name
+      4096,                // Stack size (bytes)
+      NULL,                // Parameters - Optional pointer passed into task's function arg at startup
+      6,                   // Priority - Lower numbers indicate lower priority
+      &sensor_task_handle, // Task handle - ?
+      1                    // Core 1
   );
 
   xTaskCreatePinnedToCore(hr_process_task, "hr_process", 4096, NULL, 5, NULL, 1);
 
+  max30102_int_init(sensor_task_handle);
+
+  max30102_init_new(max30102_dev);
+  
   ESP_LOGI(TAG, "RTS initialized, app_main() exiting");
 }

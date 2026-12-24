@@ -10,7 +10,7 @@ static const gpio_num_t i2c_scl_pin = 7;
 static const uint8_t i2c_glitch_ignore_cnt = 7;
 static const uint16_t max30102_addr = 0x57;
 static const uint16_t ssd1306_addr = 0x3C;
-static const uint32_t scl_speed_hz = 100000; // 400kHz, per max30102 datasheet
+static const uint32_t scl_speed_hz = 400000; // 400kHz, per max30102 datasheet
 static const uint32_t sleep_time_ms = 1000;  // necessary?
 
 //I2C Constant
