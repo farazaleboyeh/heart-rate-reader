@@ -1,8 +1,13 @@
 #include "max30102_api.h"
 #include "i2c_bus.h"
 
+#include <stdint.h>
+#include "esp_log.h"
+
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+
+static const char *TAG = "MAX30102_INIT";
 
 esp_err_t read_reg(i2c_master_dev_handle_t dev, uint8_t reg, uint8_t *out, uint8_t len)
 {
@@ -116,9 +121,15 @@ esp_err_t max30102_init_new(i2c_master_dev_handle_t dev)
 
 	// INT enable
 	write_reg(dev, REG_INTR_ENABLE_1, 0x80);
+	//0x80 == 0b(1000 0000)
 
-	// Sample averaging = 4, FIFO rollover enabled, almost-full = 15
-	write_reg(dev, REG_FIFO_CONFIG, 0x4F);
+	uint8_t fifoconfig = (0b010 << 5) | 1 << 4 | 0b0100;
+	write_reg(dev, REG_FIFO_CONFIG, fifoconfig);
+
+	// FIFO_A_FULL = 0b000 so int fires when no values are left
+	// FIFO_ROLL_OVER_EN = 1 for vibes
+	// SMP_AVE = 5
+
 
 	// SpO2 mode (enables both Red and IR LEDs)
 	write_reg(dev, REG_MODE_CONFIG, 0x03);
@@ -129,6 +140,13 @@ esp_err_t max30102_init_new(i2c_master_dev_handle_t dev)
 	// LED pulse amplitude (~7 mA; range is 0x00–0xFF)
 	write_reg(dev, REG_LED1_PA, 0x24); // Red
 	write_reg(dev, REG_LED2_PA, 0x24); // IR
+
+	 uint8_t wr = 0, int_stat = 0, int_en = 0;
+  read_reg(max30102_dev, 0x04, &wr, 1);        // FIFO_WR_PTR
+  read_reg(max30102_dev, 0x00, &int_stat, 1);  // INTR_STATUS_1
+  read_reg(max30102_dev, 0x02, &int_en, 1);    // INTR_ENABLE_1
+  ESP_LOGI(TAG, "WR_PTR=%u  INT_STAT=0x%02X  INT_EN=0x%02X", wr, int_stat, int_en);
+
 
 	return ESP_OK;
 }

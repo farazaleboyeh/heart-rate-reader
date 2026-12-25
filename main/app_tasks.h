@@ -11,6 +11,8 @@ typedef struct {
 } max30101_sample_t;
 
 extern QueueHandle_t g_sample_queue;
+extern QueueHandle_t g_hr_ui_queue;
 
 void sensor_read_task(void *pvParameters);
 void hr_process_task(void *pvParameters);
+void display_update_task(void *pvParameters);

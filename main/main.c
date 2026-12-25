@@ -15,6 +15,8 @@ static const char *TAG = "MAIN";
 // QueueHandle_t is a FREERTOS data type that acts as a queue created in RAM
 QueueHandle_t g_sample_queue = NULL;
 
+QueueHandle_t g_hr_ui_queue = NULL;
+
 TaskHandle_t sensor_task_handle = NULL;
 
 extern void example_lvgl_demo_ui(lv_display_t *disp);
@@ -39,6 +41,8 @@ void app_main(void)
       sizeof(max30101_sample_t) // Size, in bytes, required to hold each item in the queue. Note, items are queued by copy, not reference.
   );
 
+  g_hr_ui_queue = xQueueCreate(1, sizeof(int));
+
   // Check to ensure queue creation was successful. If not, FreeRTOS will abort() and halt execution
   configASSERT(g_sample_queue != NULL);
 
@@ -54,9 +58,11 @@ void app_main(void)
 
   xTaskCreatePinnedToCore(hr_process_task, "hr_process", 4096, NULL, 5, NULL, 1);
 
+  xTaskCreatePinnedToCore(display_update_task, "display_update", 4096, NULL, 3, NULL, 1);
+
   max30102_int_init(sensor_task_handle);
 
   max30102_init_new(max30102_dev);
-  
-  ESP_LOGI(TAG, "RTS initialized, app_main() exiting");
+
+   ESP_LOGI(TAG, "RTS initialized, app_main() exiting");
 }

@@ -22,14 +22,25 @@ void sensor_read_task(void *pvParameters)
 
     while (1)
     {
-        ESP_LOGI(TAG, "sensor_read_task 2");
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        ESP_LOGI(TAG, "sensor_read_task 3");
-        if (read_reg(max30102_dev, 0x00, &int_status, sizeof(int_status)) == ESP_OK){        
-            while (max30102_read_new(max30102_dev, &sample.red, &sample.ir) == ESP_OK)
+        //ESP_LOGI(TAG, "Interrupt detected, reading from MAX30102");
+        if (read_reg(max30102_dev, 0x00, &int_status, sizeof(int_status)) == ESP_OK)
+        {
+            uint8_t wr_ptr = 0, rd_ptr = 0;
+            read_reg(max30102_dev, 0x04, &wr_ptr, 1); // REG_FIFO_WR_PTR
+            read_reg(max30102_dev, 0x06, &rd_ptr, 1); // REG_FIFO_RD_PTR
+
+            int num_samples = (wr_ptr - rd_ptr) & 0x1F; // Modulo 32 (FIFO size)
+
+            for (int i = 0; i < num_samples; i++)
             {
-                xQueueSend(g_sample_queue, &sample, 0);
+                if (max30102_read_new(max30102_dev, &sample.red, &sample.ir) == ESP_OK)
+                {
+                    xQueueSend(g_sample_queue, &sample, 0);
+                }
             }
+
+            read_reg(max30102_dev, 0x00, &int_status, sizeof(int_status));
         }
     }
 }
@@ -70,12 +81,25 @@ void hr_process_task(void *pvParameters)
 
                 if (pearson_correlation >= 0.7)
                 { // Os dois sinais IR e RED devem ser fortemente relacionados.
-                    display_lock();
-                    update_hr_ui(heart_rate);
-                    display_unlock();
+                    xQueueOverwrite(g_hr_ui_queue, &heart_rate);
                 }
                 printf("\n");
             }
+        }
+    }
+}
+
+void display_update_task(void *pvParameters)
+{
+    int latest_hr = 0;
+
+    while (1)
+    {
+        if (xQueueReceive(g_hr_ui_queue, &latest_hr, portMAX_DELAY) == pdTRUE)
+        {
+            display_lock();
+            update_hr_ui(latest_hr);
+            display_unlock();
         }
     }
 }
